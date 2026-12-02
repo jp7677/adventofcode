@@ -56,8 +56,9 @@ class Vulkan {
 
         auto queuePriority = 1.0f;
         auto deviceQueueCreateInfo = std::array<vk::DeviceQueueCreateInfo, 1>{{{.queueFamilyIndex = computeFamily_, .queueCount = 1, .pQueuePriorities = &queuePriority}}};
+        auto physicalDeviceFeatures = vk::PhysicalDeviceFeatures{.shaderInt64 = vk::True};
         auto deviceCreateInfo = vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceSynchronization2Features>{
-            {.queueCreateInfoCount = deviceQueueCreateInfo.size(), .pQueueCreateInfos = deviceQueueCreateInfo.data()},
+            {.queueCreateInfoCount = deviceQueueCreateInfo.size(), .pQueueCreateInfos = deviceQueueCreateInfo.data(), .pEnabledFeatures = &physicalDeviceFeatures},
             {.synchronization2 = vk::True},
         };
         device_ = physicalDevice_.createDevice(deviceCreateInfo.get<>());
@@ -181,7 +182,7 @@ class Vulkan {
 
         INFO("Get and validate output");
 
-        output = static_cast<glm::uint32*>(device_.mapMemory2({.memory = outputMemory, .size = outputSize}));
+        output = device_.mapMemory2({.memory = outputMemory, .size = outputSize});
         std::memcpy(outputData, output, outputSize);
         device_.unmapMemory2({.memory = outputMemory});
 
@@ -217,10 +218,10 @@ class Vulkan {
         return physicalDevices.front();
     }
 
-    static void createBuffer(vk::PhysicalDevice physicalDevice, vk::Device device, vk::Buffer& inputBuffer, u_int32_t bufferSize, vk::DeviceMemory& inputMemory) {
-        inputBuffer = device.createBuffer({.size = bufferSize, .usage = vk::BufferUsageFlagBits::eStorageBuffer});
+    static void createBuffer(vk::PhysicalDevice physicalDevice, vk::Device device, vk::Buffer& buffer, u_int32_t bufferSize, vk::DeviceMemory& memory) {
+        buffer = device.createBuffer({.size = bufferSize, .usage = vk::BufferUsageFlagBits::eStorageBuffer});
 
-        auto memReqs = device.getBufferMemoryRequirements2({.buffer = inputBuffer});
+        auto memReqs = device.getBufferMemoryRequirements2({.buffer = buffer});
         auto memProps = physicalDevice.getMemoryProperties2();
 
         // Find host-visible memory type
@@ -233,8 +234,8 @@ class Vulkan {
             }
         }
 
-        inputMemory = device.allocateMemory({.allocationSize = memReqs.memoryRequirements.size, .memoryTypeIndex = memoryTypeIndex});
-        device.bindBufferMemory2({{.buffer = inputBuffer, .memory = inputMemory}});
+        memory = device.allocateMemory({.allocationSize = memReqs.memoryRequirements.size, .memoryTypeIndex = memoryTypeIndex});
+        device.bindBufferMemory2({{.buffer = buffer, .memory = memory}});
     }
 
     vk::Instance instance_;
