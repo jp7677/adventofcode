@@ -1,3 +1,5 @@
+#pragma once
+
 #include "aoc_private.h"
 #include "util.h"
 
@@ -14,14 +16,17 @@ class Vulkan {
 
         auto appInfo = vk::ApplicationInfo{.pApplicationName = "aoc2026", .apiVersion = vk::ApiVersion14};
         std::vector layers = {validation.c_str()};
+        // https://vulkan.lunarg.com/doc/view/latest/windows/debug_printf.html
         constexpr auto levels = std::array<const char*, 2>({"error", "info"}); // info for shader printf
         constexpr auto enabled = static_cast<vk::Bool32>(vk::True);
         constexpr auto disabled = static_cast<vk::Bool32>(vk::False);
-        auto layerSettings = std::array<vk::LayerSettingEXT, 4>{{
+        constexpr auto bufferSize = 65536; // TODO: Doesn't seem to work :(
+        auto layerSettings = std::array<vk::LayerSettingEXT, 5>{{
             {.pLayerName = validation.c_str(), .pSettingName = "report_flags", .type = vk::LayerSettingTypeEXT::eString, .valueCount = levels.size(), .pValues = levels.data()},
             {.pLayerName = validation.c_str(), .pSettingName = "validate_best_practices", .type = vk::LayerSettingTypeEXT::eBool32, .valueCount = 1, .pValues = &enabled},
             {.pLayerName = validation.c_str(), .pSettingName = "printf_enable", .type = vk::LayerSettingTypeEXT::eBool32, .valueCount = 1, .pValues = &enabled},
             {.pLayerName = validation.c_str(), .pSettingName = "check_shaders_caching", .type = vk::LayerSettingTypeEXT::eBool32, .valueCount = 1, .pValues = &disabled},
+            {.pLayerName = validation.c_str(), .pSettingName = "printf_buffer_size", .type = vk::LayerSettingTypeEXT::eInt32, .valueCount = 1, .pValues = &bufferSize},
         }};
         auto instanceCreateInfo = vk::StructureChain<vk::InstanceCreateInfo, vk::LayerSettingsCreateInfoEXT>{
             {.pApplicationInfo = &appInfo, .enabledLayerCount = static_cast<uint32_t>(layers.size()), .ppEnabledLayerNames = layers.data()},
@@ -60,7 +65,9 @@ class Vulkan {
     }
 
     void launchShader(void* inputData, size_t inputSize, void* outputData, size_t outputSize, std::string_view shader, std::string_view entrypoint, glm::uint32 n) const {
-        // TODO: there is probably some reuse possible here
+        // TODO: there is probably some reuse possible here:
+        // https://www.howtovulkan.com/
+        // https://docs.vulkan.org/guide/latest/buffer_device_address.html
 
         INFO("Allocate input buffers (host-visible memory, slower)");
 
@@ -163,7 +170,8 @@ class Vulkan {
         cmdBuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline);
         cmdBuf.bindDescriptorSets2({.stageFlags = vk::ShaderStageFlagBits::eCompute, .layout = pipelineLayout, .descriptorSetCount = 1, .pDescriptorSets = &descSet});
         cmdBuf.pushConstants2({.layout = pipelineLayout, .stageFlags = vk::ShaderStageFlagBits::eCompute, .size = sizeof(n), .pValues = &n});
-        cmdBuf.dispatch((n + 255) / 256, 1, 1); // launch shader
+        // TODO: Use more than one group like (n + 255) / 256
+        cmdBuf.dispatch(1, 1, 1); // launch shader
         cmdBuf.end();
 
         auto fence = device_.createFence({});

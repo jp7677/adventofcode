@@ -1,20 +1,27 @@
 shaderSrc = files([
-  'day00-1.comp.glsl',
-  'day00-2.comp.glsl',
+  'day00.comp.glsl',
+  'day01.comp.glsl',
 ])
 
 src = files([
   'main.cpp',
-  'days.cpp',
+  'day00.cpp',
+  'day01.cpp',
 ])
 
 shaders = []
 foreach s : shaderSrc
   shaders += custom_target(
-    s.full_path().underscorify(),
-    command : [glsllang, '-V', '--target-env', 'vulkan1.4', '@INPUT@', '-o',  '@OUTPUT@'],
+    s.full_path().underscorify() + '_part01',
+    command : [glsllang, '-V', '--target-env', 'vulkan1.4', '@INPUT@', '-e' ,'part01', '--source-entrypoint', 'main', '-o',  '@OUTPUT@'],
     input : s,
-    output : '@BASENAME@.spv',
+    output : '@BASENAME@.part01.comp.spv',
+    build_subdir: 'shaders')
+  shaders += custom_target(
+    s.full_path().underscorify() + '_part02',
+    command : [glsllang, '-V', '--target-env', 'vulkan1.4', '@INPUT@', '-e', 'part02', '--source-entrypoint', 'main', '-o',  '@OUTPUT@'],
+    input : s,
+    output : '@BASENAME@.part02.comp.spv',
     build_subdir: 'shaders')
 endforeach
 
