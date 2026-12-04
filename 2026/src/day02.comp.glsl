@@ -51,6 +51,6 @@ void part02() {
     if (gl_GlobalInvocationID.x != 0)
         return;
 
-    // works only when all color are present in the data set
+    // works only when all colors are present in the input, thus not with the example input
     steps = (N * colors) - (colors - 1);
 }
