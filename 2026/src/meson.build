@@ -2,6 +2,7 @@ shaderSrc = files([
   'day00.comp.glsl',
   'day01.comp.glsl',
   'day02.comp.glsl',
+  'day03.comp.glsl',
 ])
 
 src = files([
@@ -9,6 +10,7 @@ src = files([
   'day00.cpp',
   'day01.cpp',
   'day02.cpp',
+  'day03.cpp',
 ])
 
 shaders = []

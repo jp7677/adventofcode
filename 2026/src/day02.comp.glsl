@@ -1,6 +1,5 @@
 #version 450
 #extension GL_EXT_debug_printf : enable
-#extension GL_EXT_shader_explicit_arithmetic_types: enable
 
 layout(local_size_x = 256) in;
 
