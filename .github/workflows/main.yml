@@ -271,7 +271,7 @@ jobs:
       - name: Install Vulkan SDK
         uses: jakoch/install-vulkan-sdk-action@v1
         with:
-          vulkan_version: 1.4.357.1
+          vulkan_version: 1.4.363.1
           install_lavapipe: true
       - name: Install GLM
         run: sudo apt install -y libglm-dev
