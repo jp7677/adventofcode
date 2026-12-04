@@ -178,13 +178,16 @@ class Vulkan {
         auto fence = device_.createFence({});
         auto commandBufferSubmitInfo = vk::CommandBufferSubmitInfo{.commandBuffer = cmdBuf};
         computeQueue_.submit2({{.commandBufferInfoCount = 1, .pCommandBufferInfos = &commandBufferSubmitInfo}}, fence);
-        REQUIRE(device_.waitForFences(1, &fence, vk::True, std::numeric_limits<uint64_t>::max()) == vk::Result::eSuccess);
+        auto result = device_.waitForFences(1, &fence, vk::True, std::numeric_limits<uint64_t>::max());
+        CHECK(result == vk::Result::eSuccess);
 
         INFO("Get and validate output");
 
-        output = device_.mapMemory2({.memory = outputMemory, .size = outputSize});
-        std::memcpy(outputData, output, outputSize);
-        device_.unmapMemory2({.memory = outputMemory});
+        if (result == vk::Result::eSuccess) {
+            output = device_.mapMemory2({.memory = outputMemory, .size = outputSize});
+            std::memcpy(outputData, output, outputSize);
+            device_.unmapMemory2({.memory = outputMemory});
+        }
 
         INFO("Cleanup");
 

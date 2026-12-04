@@ -22,4 +22,10 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
         vulkan.launchShader(coords.data(), inputSize, &output, outputSize, day, "part01", N);
         REQUIRE(output == 329u);
     }
+
+    SECTION("part 2") {
+        SKIP("Slow ...");
+        vulkan.launchShader(coords.data(), inputSize, &output, outputSize, day, "part02", N);
+        REQUIRE(output == 1622u);
+    }
 }
