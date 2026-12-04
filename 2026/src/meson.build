@@ -1,12 +1,14 @@
 shaderSrc = files([
   'day00.comp.glsl',
   'day01.comp.glsl',
+  'day02.comp.glsl',
 ])
 
 src = files([
   'main.cpp',
   'day00.cpp',
   'day01.cpp',
+  'day02.cpp',
 ])
 
 shaders = []
