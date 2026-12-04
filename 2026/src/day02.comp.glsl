@@ -11,22 +11,23 @@ layout(push_constant) uniform PushConstants { uint N; };
 const int colors = 6;
 
 void part01() {
-    uint idx = gl_GlobalInvocationID.x;
-    if (idx >= N)
-        return;
+    uint batchSize = (N / gl_WorkGroupSize.x) + 1;
+    uint idxStart = gl_LocalInvocationID.x * batchSize;
+    uint idxEnd = (gl_LocalInvocationID.x + 1) * batchSize;
 
-    switch (program[idx]) {
-        case 114: program[idx] = 1; break;
-        case 111: program[idx] = 2; break;
-        case 121: program[idx] = 3; break;
-        case 103: program[idx] = 4; break;
-        case 98: program[idx] = 5; break;
-        case 118: program[idx] = 6; break;
-    }
+    for (uint idx = idxStart; idx < idxEnd; idx++)
+        switch (program[idx]) {
+            case 114: program[idx] = 1; break;
+            case 111: program[idx] = 2; break;
+            case 121: program[idx] = 3; break;
+            case 103: program[idx] = 4; break;
+            case 98: program[idx] = 5; break;
+            case 118: program[idx] = 6; break;
+        }
 
     barrier();
 
-    if (idx != 0)
+    if (gl_GlobalInvocationID.x != 0)
         return;
 
     steps = program[0] - 1;

@@ -20,21 +20,15 @@ void initialize() {
 }
 
 void group() {
-    uint idx = gl_GlobalInvocationID.x;
+    uint batchSize = (N / gl_WorkGroupSize.x) + 1;
+    uint idxStart = gl_LocalInvocationID.x * batchSize;
+    uint idxEnd = (gl_LocalInvocationID.x + 1) * batchSize;
 
-    // Only first workgroup because we use shared array and that is scoped to a single workgroup
-    if (idx >= gl_WorkGroupSize.x)
-        return;
-
-    uint batches = (N / gl_WorkGroupSize.x) + 1;
-    uint start = idx * batches;
-    uint end = (idx + 1) * batches;
-
-    for (uint j = start; j < end; j++) {
-        uint value = data[j];
+    for (uint idx = idxStart; idx < idxEnd; idx++) {
+        uint value = data[idx];
 
         bool processed = false;
-        for (int i = 0; i < j; i++) {
+        for (int i = 0; i < idx; i++) {
             if (data[i] == value) {
                 processed = true;
                 break;
@@ -48,7 +42,7 @@ void group() {
         for (int i = 0; i < N; i++)
             if (data[i] == value) count++;
 
-        grouped[j] = uvec2(value, count);
+        grouped[idx] = uvec2(value, count);
     }
 }
 
