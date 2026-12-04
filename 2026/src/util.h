@@ -4,7 +4,7 @@
 
 namespace aoc::util {
 
-inline std::vector<uint32_t> getShaderCode(const std::string_view name) {
+inline std::vector<uint32_t> getShaderCode(const std::string_view name, const std::string_view entrypoint) {
     auto shaderPathEnv = std::getenv("SHADER_PATH");
     REQUIRE(shaderPathEnv);
     auto shaderPath = std::string(shaderPathEnv);
@@ -12,7 +12,7 @@ inline std::vector<uint32_t> getShaderCode(const std::string_view name) {
     if (shaderPath.ends_with('/'))
         shaderPath.pop_back();
 
-    auto filePath = shaderPath + "/" + std::string(name) + ".comp.spv";
+    auto filePath = shaderPath + "/" + std::string(name) + ".comp." + std::string(entrypoint) + ".spv";
     INFO("Loading shader: " << std::filesystem::current_path().c_str() << "/" << filePath);
 
     auto file = std::ifstream(filePath, std::ios::ate | std::ios::binary);

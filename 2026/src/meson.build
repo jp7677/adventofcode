@@ -17,13 +17,13 @@ foreach s : shaderSrc
     s.full_path().underscorify() + '_part01',
     command : [glsllang, '-V', '--target-env', 'vulkan1.4', '@INPUT@', '-e' ,'part01', '--source-entrypoint', 'main', '-o',  '@OUTPUT@'],
     input : s,
-    output : '@BASENAME@.part01.comp.spv',
+    output : '@BASENAME@.part01.spv',
     build_subdir: 'shaders')
   shaders += custom_target(
     s.full_path().underscorify() + '_part02',
     command : [glsllang, '-V', '--target-env', 'vulkan1.4', '@INPUT@', '-e', 'part02', '--source-entrypoint', 'main', '-o',  '@OUTPUT@'],
     input : s,
-    output : '@BASENAME@.part02.comp.spv',
+    output : '@BASENAME@.part02.spv',
     build_subdir: 'shaders')
 endforeach
 

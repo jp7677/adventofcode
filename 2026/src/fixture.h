@@ -92,7 +92,7 @@ class Vulkan {
         INFO("Create compute pipeline");
 
         // Create shader
-        auto spirvCode = util::getShaderCode(shader);
+        auto spirvCode = util::getShaderCode(shader, entrypoint);
         auto shaderModule = device_.createShaderModule({.codeSize = spirvCode.size() * sizeof(uint32_t), .pCode = spirvCode.data()});
 
         // Create descriptor set layout (tells Vulkan about the buffer bindings)
