@@ -171,8 +171,7 @@ class Vulkan {
         cmdBuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline);
         cmdBuf.bindDescriptorSets2({.stageFlags = vk::ShaderStageFlagBits::eCompute, .layout = pipelineLayout, .descriptorSetCount = 1, .pDescriptorSets = &descSet});
         cmdBuf.pushConstants2({.layout = pipelineLayout, .stageFlags = vk::ShaderStageFlagBits::eCompute, .size = sizeof(n), .pValues = &n});
-        // TODO: Use more than one group like (n + 255) / 256
-        cmdBuf.dispatch(1, 1, 1); // launch shader
+        cmdBuf.dispatch((n + 255) / 256, 1, 1); // launch shader
         cmdBuf.end();
 
         auto fence = device_.createFence({});

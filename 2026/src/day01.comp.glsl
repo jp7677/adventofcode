@@ -12,7 +12,7 @@ const int groupedSize = 3000;
 shared uvec2 grouped[groupedSize];
 
 void initialize() {
-    if (gl_GlobalInvocationID.x != 1)
+    if (gl_GlobalInvocationID.x != 0)
         return;
 
     for (int i = 0; i < groupedSize; i++)
@@ -20,7 +20,11 @@ void initialize() {
 }
 
 void group() {
-    uint idx = gl_LocalInvocationID.x;
+    uint idx = gl_GlobalInvocationID.x;
+
+    // Only first workgroup because we use shared array and that is scoped to a single workgroup
+    if (idx >= gl_WorkGroupSize.x)
+        return;
 
     uint batches = (N / gl_WorkGroupSize.x) + 1;
     uint start = idx * batches;
@@ -53,7 +57,7 @@ void part01() {
     group();
     barrier();
 
-    if (gl_GlobalInvocationID.x != 1)
+    if (gl_GlobalInvocationID.x != 0)
         return;
 
     uvec2 most3[3] = { uvec2(0,0), uvec2(0,0), uvec2(0,0)};
@@ -61,7 +65,7 @@ void part01() {
     for (int i = 0; i < groupedSize; i++) if (grouped[i].x != most3[0].x && grouped[i].y > most3[1].y) most3[1] = grouped[i];
     for (int i = 0; i < groupedSize; i++) if (grouped[i].x != most3[0].x && grouped[i].x != most3[1].x && grouped[i].y > most3[2].y) most3[2] = grouped[i];
 
-//    debugPrintfEXT("day00-1.comp[%i]: Most3 %v2i %v2i %v2i", gl_GlobalInvocationID.x, most3[0], most3[1], most3[2]);
+//    debugPrintfEXT("day01.comp[%i]: Most3 %v2i %v2i %v2i", gl_GlobalInvocationID.x, most3[0], most3[1], most3[2]);
     result = most3[0].x * most3[1].x * most3[2].x;
 }
 
@@ -70,7 +74,7 @@ void part02() {
     group();
     barrier();
 
-    if (gl_GlobalInvocationID.x != 1)
+    if (gl_GlobalInvocationID.x != 0)
         return;
 
     uvec2 least3[3] = { uvec2(0, N), uvec2(0, N), uvec2(0, N) };
@@ -78,6 +82,6 @@ void part02() {
     for (int i = 0; i < groupedSize; i++) if (grouped[i].y > 0 && grouped[i].x != least3[0].x && grouped[i].y < least3[1].y) least3[1] = grouped[i];
     for (int i = 0; i < groupedSize; i++) if (grouped[i].y > 0 && grouped[i].x != least3[0].x && grouped[i].x != least3[1].x && grouped[i].y < least3[2].y) least3[2] = grouped[i];
 
-//    debugPrintfEXT("day00-1.comp[%i]: Least3 %v2i %v2i %v2i", gl_GlobalInvocationID.x, least3[0], least3[1], least3[2]);
+//    debugPrintfEXT("day01.comp[%i]: Least3 %v2i %v2i %v2i", gl_GlobalInvocationID.x, least3[0], least3[1], least3[2]);
     result = least3[0].x * least3[1].x * least3[2].x;
 }
