@@ -72,18 +72,26 @@ class Vulkan {
 
         INFO("Allocate input buffers (host-visible memory, slower)");
 
+        vk::Buffer stagingBuffer;
+        vk::DeviceMemory stagingMemory;
+        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferSrc, stagingBuffer, inputSize, stagingMemory,
+            vk::MemoryPropertyFlags::BitsType::eHostVisible | vk::MemoryPropertyFlags::BitsType::eHostCoherent);
+
         vk::Buffer inputBuffer;
         vk::DeviceMemory inputMemory;
-        createBuffer(physicalDevice_, device_, inputBuffer, inputSize, inputMemory);
+        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferDst, inputBuffer, inputSize, inputMemory,
+            vk::MemoryPropertyFlags::BitsType::eDeviceLocal);
+
         vk::Buffer outputBuffer;
         vk::DeviceMemory outputMemory;
-        createBuffer(physicalDevice_, device_, outputBuffer, outputSize, outputMemory);
+        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer, outputBuffer, outputSize, outputMemory,
+            vk::MemoryPropertyFlags::BitsType::eHostVisible | vk::MemoryPropertyFlags::BitsType::eHostCoherent);
 
-        INFO("Fill input buffers and reset output buffer");
+        INFO("Fill staging buffers and initialize output buffer");
 
-        auto input = device_.mapMemory2({.memory = inputMemory, .size = inputSize});
+        auto input = device_.mapMemory2({.memory = stagingMemory, .size = inputSize});
         std::memcpy(input, inputData, inputSize);
-        device_.unmapMemory2({.memory = inputMemory});
+        device_.unmapMemory2({.memory = stagingMemory});
 
         auto output = device_.mapMemory2({.memory = outputMemory, .size = outputSize});
         std::memset(output, 0, outputSize);
@@ -168,6 +176,7 @@ class Vulkan {
         auto cmdBuf = cmdBuffers.front();
 
         cmdBuf.begin({.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
+        copyBuffer(cmdBuf, stagingBuffer, inputBuffer, inputSize);
         cmdBuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline);
         cmdBuf.bindDescriptorSets2({.stageFlags = vk::ShaderStageFlagBits::eCompute, .layout = pipelineLayout, .descriptorSetCount = 1, .pDescriptorSets = &descSet});
         cmdBuf.pushConstants2({.layout = pipelineLayout, .stageFlags = vk::ShaderStageFlagBits::eCompute, .size = sizeof(n), .pValues = &n});
@@ -198,6 +207,8 @@ class Vulkan {
         device_.destroyDescriptorPool(descPool);
         device_.destroyDescriptorSetLayout(descSetLayout);
         device_.destroyShaderModule(shaderModule);
+        device_.destroyBuffer(stagingBuffer);
+        device_.freeMemory(stagingMemory);
         device_.destroyBuffer(inputBuffer);
         device_.freeMemory(inputMemory);
         device_.destroyBuffer(outputBuffer);
@@ -221,14 +232,14 @@ class Vulkan {
         return physicalDevices.front();
     }
 
-    static void createBuffer(vk::PhysicalDevice physicalDevice, vk::Device device, vk::Buffer& buffer, u_int32_t bufferSize, vk::DeviceMemory& memory) {
-        buffer = device.createBuffer({.size = bufferSize, .usage = vk::BufferUsageFlagBits::eStorageBuffer});
+    static void createBuffer(vk::PhysicalDevice physicalDevice, vk::Device device, vk::BufferUsageFlags usage, vk::Buffer& buffer, u_int32_t bufferSize, vk::DeviceMemory& memory,
+        vk::Flags<vk::MemoryPropertyFlagBits> propertyFlags) {
+        buffer = device.createBuffer({.size = bufferSize, .usage = usage});
 
         auto memReqs = device.getBufferMemoryRequirements2({.buffer = buffer});
         auto memProps = physicalDevice.getMemoryProperties2();
 
         // Find host-visible memory type
-        auto propertyFlags = vk::MemoryPropertyFlags::BitsType::eHostVisible | vk::MemoryPropertyFlags::BitsType::eHostCoherent;
         auto memoryTypeIndex = 0u;
         for (auto i = 0u; i < memProps.memoryProperties.memoryTypeCount; i++) { // TODO: std::ranges::find_if ?
             if (memReqs.memoryRequirements.memoryTypeBits & (1 << i) && memProps.memoryProperties.memoryTypes[i].propertyFlags & propertyFlags) {
@@ -239,6 +250,11 @@ class Vulkan {
 
         memory = device.allocateMemory({.allocationSize = memReqs.memoryRequirements.size, .memoryTypeIndex = memoryTypeIndex});
         device.bindBufferMemory2({{.buffer = buffer, .memory = memory}});
+    }
+
+    static void copyBuffer(vk::CommandBuffer& cmdBuf, vk::Buffer& srcBuffer, vk::Buffer& dstBuffer, vk::DeviceSize size) {
+        auto region = vk::BufferCopy2{.srcOffset = 0, .dstOffset = 0, .size = size};
+        cmdBuf.copyBuffer2({.srcBuffer = srcBuffer, .dstBuffer = dstBuffer, .regionCount = 1, .pRegions = &region});
     }
 
     vk::Instance instance_;
