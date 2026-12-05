@@ -1,7 +1,7 @@
 #version 450
 #extension GL_EXT_debug_printf : enable
 
-layout(local_size_x = 256) in;
+layout(local_size_x = 16, local_size_y = 16) in;
 
 layout(set = 0, binding = 0) buffer Input { uvec2 coords[]; };
 layout(set = 0, binding = 1) buffer Output { uint count; };
@@ -37,48 +37,38 @@ bool hasCoords(in uvec2 coord1, in uvec2 coord2) {
 }
 
 void part01() {
-    uint idx = gl_GlobalInvocationID.x;
-    if (idx > N) return;
-
     uvec2 max = max();
-    for (int y = 0; y <= max.y; y++) {
-        if (!hasCoord(uvec2(idx, y))) continue;
+    uvec2 c0 = gl_GlobalInvocationID.xy;
+    if (!hasCoord(c0)) return;
 
-        uvec2 c0 = uvec2(idx, y);
-        for (uint y1 = y + 1; y1 <= max.y; y1++) {
-            if (!hasCoord(uvec2(idx, y1))) continue;
+    for (uint y1 = c0.y + 1; y1 <= max.y; y1++) {
+        uvec2 c1 = uvec2(c0.x, y1);
+        if (!hasCoord(c1)) continue;
 
-            uvec2 c1 = uvec2(idx, y1);
-            uint length = c1.y - c0.y;
-            uvec2 c2 = { c1.x + length, c1.y };
-            uvec2 c3 = { c0.x + length, c0.y };
+        uint length = c1.y - c0.y;
+        uvec2 c2 = { c1.x + length, c1.y };
+        uvec2 c3 = { c0.x + length, c0.y };
 
-            if (hasCoords(c2, c3)) atomicAdd(count, 1);
-        }
+        if (hasCoords(c2, c3)) atomicAdd(count, 1);
     }
 }
 
 void part02() {
-    uint idx = gl_GlobalInvocationID.x;
-    if (idx > N) return;
-
     uvec2 max = max();
-    for (int y = 0; y <= max.y; y++) {
-        if (!hasCoord(uvec2(idx, y))) continue;
+    uvec2 c0 = gl_GlobalInvocationID.xy;
+    if (!hasCoord(c0)) return;
 
-        uvec2 c0 = uvec2(idx, y);
-        for (uint x1 = 0; x1 <= c0.x; x1++) {
-            for (uint y1 = y + 1; y1 <= max.y; y1++) {
-                if (!hasCoord(uvec2(x1, y1))) continue;
+    for (uint x1 = 0; x1 <= c0.x; x1++) {
+        for (uint y1 = c0.y + 1; y1 <= max.y; y1++) {
+            uvec2 c1 = uvec2(x1, y1);
+            if (!hasCoord(c1)) continue;
 
-                uvec2 c1 = uvec2(x1, y1);
-                int xl = int(c1.x) - int(c0.x);
-                int yl = int(c1.y) - int(c0.y);
-                uvec2 c2 = { c1.x + yl, c1.y - xl };
-                uvec2 c3 = { c0.x + yl, c0.y - xl };
+            int xl = int(c1.x) - int(c0.x);
+            int yl = int(c1.y) - int(c0.y);
+            uvec2 c2 = { c1.x + yl, c1.y - xl };
+            uvec2 c3 = { c0.x + yl, c0.y - xl };
 
-                if (hasCoords(c2, c3)) atomicAdd(count, 1);
-            }
+            if (hasCoords(c2, c3)) atomicAdd(count, 1);
         }
     }
 }
