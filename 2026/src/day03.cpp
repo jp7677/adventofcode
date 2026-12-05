@@ -19,13 +19,13 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     constexpr auto outputSize = sizeof(glm::uint32);
 
     SECTION("part 1") {
-        vulkan.launchShader(coords.data(), inputSize, &output, outputSize, day, "part01", N);
+        vulkan.launchShader(coords.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(256, 256, 1));
         REQUIRE(output == 329u);
     }
 
     SECTION("part 2") {
-        SKIP("Slow ...");
-        vulkan.launchShader(coords.data(), inputSize, &output, outputSize, day, "part02", N);
+        SKIP("Slow on Lavapipe ...");
+        vulkan.launchShader(coords.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(256, 256, 1));
         REQUIRE(output == 1622u);
     }
 }

@@ -65,7 +65,9 @@ class Vulkan {
         computeQueue_ = device_.getQueue2({.queueFamilyIndex = computeFamily_});
     }
 
-    void launchShader(void* inputData, size_t inputSize, void* outputData, size_t outputSize, std::string_view shader, std::string_view entrypoint, glm::uint32 n) const {
+    void launchShader(void* inputData, size_t inputSize, glm::uint32 n, void* outputData, size_t outputSize, //
+        std::string_view shader, std::string_view entrypoint, //
+        glm::uvec3 groupCount) const {
         // TODO: there is probably some reuse possible here:
         // https://www.howtovulkan.com/
         // https://docs.vulkan.org/guide/latest/buffer_device_address.html
@@ -180,8 +182,7 @@ class Vulkan {
         cmdBuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline);
         cmdBuf.bindDescriptorSets2({.stageFlags = vk::ShaderStageFlagBits::eCompute, .layout = pipelineLayout, .descriptorSetCount = 1, .pDescriptorSets = &descSet});
         cmdBuf.pushConstants2({.layout = pipelineLayout, .stageFlags = vk::ShaderStageFlagBits::eCompute, .size = sizeof(n), .pValues = &n});
-        // TODO: Use more than one group like (n + 255) / 256 (but also handle memory synchronisation across workgroups)
-        cmdBuf.dispatch(1, 1, 1); // launch shader
+        cmdBuf.dispatch(groupCount.x, groupCount.y, groupCount.z); // launch shader
         cmdBuf.end();
 
         auto fence = device_.createFence({});

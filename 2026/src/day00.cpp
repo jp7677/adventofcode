@@ -15,7 +15,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
         constexpr auto outputSize = sizeof(glm::uint32);
 
         glm::uint32 output;
-        vulkan.launchShader(input.data(), inputSize, &output, outputSize, day, "part01", N);
+        vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(1, 1, 1));
         REQUIRE(output == 15u);
     }
 
@@ -39,7 +39,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
         constexpr auto outputSize = sizeof(glm::uint32);
 
         glm::uint32 output;
-        vulkan.launchShader(input.data(), inputSize, &output, outputSize, day, "part02", N);
+        vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(1, 1, 1));
         REQUIRE(output == 158u);
     }
 }
