@@ -24,7 +24,6 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     }
 
     SECTION("part 2") {
-        SKIP("Slow on Lavapipe ...");
         vulkan.launchShader(coords.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(256, 256, 1));
         REQUIRE(output == 1622u);
     }

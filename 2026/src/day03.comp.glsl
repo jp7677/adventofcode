@@ -18,22 +18,23 @@ uvec2 max() {
 }
 
 bool hasCoord(in uvec2 coord) {
-    for (uint i = 0; i < N; i++)
-        if (coords[i] == coord)
+    // coords are sorted, thus we can do a binary search
+    uint front = 0;
+    uint back = N - 1;
+    uint m = (front + back) / 2;
+
+    while (front < back) {
+        if (coords[m] == coord)
             return true;
+        else if (coords[m].y < coord.y || (coords[m].y == coord.y && coords[m].x < coord.x))
+            front = m + 1;
+        else
+            back = m - 1;
 
-    return false;
-}
-
-bool hasCoords(in uvec2 coord1, in uvec2 coord2) {
-    bool hasCoord1 = false;
-    bool hasCoord2 = false;
-    for (uint i = 0; i < N; i++) {
-        if (coords[i] == coord1) hasCoord1 = true;
-        if (coords[i] == coord2) hasCoord2 = true;
+        m = (front + back) / 2;
     }
 
-    return hasCoord1 && hasCoord2;
+    return coords[m] == coord;
 }
 
 void part01() {
@@ -49,7 +50,7 @@ void part01() {
         uvec2 c2 = { c1.x + length, c1.y };
         uvec2 c3 = { c0.x + length, c0.y };
 
-        if (hasCoords(c2, c3)) atomicAdd(count, 1);
+        if (hasCoord(c2) && hasCoord(c3)) atomicAdd(count, 1);
     }
 }
 
@@ -68,7 +69,7 @@ void part02() {
             uvec2 c2 = { c1.x + yl, c1.y - xl };
             uvec2 c3 = { c0.x + yl, c0.y - xl };
 
-            if (hasCoords(c2, c3)) atomicAdd(count, 1);
+            if (hasCoord(c2) && hasCoord(c3)) atomicAdd(count, 1);
         }
     }
 }
