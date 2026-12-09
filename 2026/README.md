@@ -35,6 +35,6 @@ meson setup --reconfigure --buildtype "debug" buildDir
 Include `-g` in the `glslangValidator` arguments, like:
 
 ```bash
-glslangValidator -g -V --target-env vulkan1.4 src/day01.comp.glsl -o ./buildDir/src/shaders/day01.spv
+glslangValidator -g -V --target-env vulkan1.4 -e part01 --source-entrypoint main src/day01.comp.glsl -o ./buildDir/src/shaders/day01.spv
 spirv-val --target-env vulkan1.4  ./buildDir/src/shaders/day01.spv
 ```
