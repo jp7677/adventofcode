@@ -14,7 +14,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     glm::uint32 output;
     constexpr auto outputSize = sizeof(glm::uint32);
 
-    // TODO: Use more than one group like (n + 255) / 256 (but also mind memory synchronisation i.c.w. workgroups)
+    // TODO: Use more than one group like (N + 255) / 256 (but also mind memory synchronisation i.c.w. workgroups)
 
     SECTION("part 1") {
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(1, 1, 1));
