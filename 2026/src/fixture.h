@@ -66,23 +66,21 @@ class Vulkan {
     }
 
     void launchShader(void* inputData, size_t inputSize, glm::uint32 n, void* outputData, size_t outputSize, //
-        std::string_view shader, std::string_view entrypoint, //
+        std::string_view shader, std::string_view entrypoint,                                                //
         glm::uvec3 groupCount) const {
         // TODO: there is probably some reuse possible here:
         // https://www.howtovulkan.com/
         // https://docs.vulkan.org/guide/latest/buffer_device_address.html
 
-        INFO("Allocate input buffers (host-visible memory, slower)");
+        // TODO: There is a maxComputeSharedMemorySize limit (mainly around 32k bytes) that needs to be accounted for.
+        // https://docs.vulkan.org/guide/latest/compute_shaders.html#_shared_memory
 
-        vk::Buffer stagingBuffer;
-        vk::DeviceMemory stagingMemory;
-        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferSrc, stagingBuffer, inputSize, stagingMemory,
-            vk::MemoryPropertyFlags::BitsType::eHostVisible | vk::MemoryPropertyFlags::BitsType::eHostCoherent);
+        INFO("Allocate input buffers (host-visible memory, slower)");
 
         vk::Buffer inputBuffer;
         vk::DeviceMemory inputMemory;
-        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eTransferDst, inputBuffer, inputSize, inputMemory,
-            vk::MemoryPropertyFlags::BitsType::eDeviceLocal);
+        createBuffer(physicalDevice_, device_, vk::BufferUsageFlagBits::eStorageBuffer, inputBuffer, inputSize, inputMemory,
+            vk::MemoryPropertyFlags::BitsType::eHostVisible | vk::MemoryPropertyFlags::BitsType::eHostCoherent);
 
         vk::Buffer outputBuffer;
         vk::DeviceMemory outputMemory;
@@ -91,9 +89,9 @@ class Vulkan {
 
         INFO("Fill staging buffers and initialize output buffer");
 
-        auto input = device_.mapMemory2({.memory = stagingMemory, .size = inputSize});
+        auto input = device_.mapMemory2({.memory = inputMemory, .size = inputSize});
         std::memcpy(input, inputData, inputSize);
-        device_.unmapMemory2({.memory = stagingMemory});
+        device_.unmapMemory2({.memory = inputMemory});
 
         auto output = device_.mapMemory2({.memory = outputMemory, .size = outputSize});
         std::memset(output, 0, outputSize);
@@ -178,7 +176,6 @@ class Vulkan {
         auto cmdBuf = cmdBuffers.front();
 
         cmdBuf.begin({.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
-        copyBuffer(cmdBuf, stagingBuffer, inputBuffer, inputSize);
         cmdBuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline);
         cmdBuf.bindDescriptorSets2({.stageFlags = vk::ShaderStageFlagBits::eCompute, .layout = pipelineLayout, .descriptorSetCount = 1, .pDescriptorSets = &descSet});
         cmdBuf.pushConstants2({.layout = pipelineLayout, .stageFlags = vk::ShaderStageFlagBits::eCompute, .size = sizeof(n), .pValues = &n});
@@ -208,8 +205,6 @@ class Vulkan {
         device_.destroyDescriptorPool(descPool);
         device_.destroyDescriptorSetLayout(descSetLayout);
         device_.destroyShaderModule(shaderModule);
-        device_.destroyBuffer(stagingBuffer);
-        device_.freeMemory(stagingMemory);
         device_.destroyBuffer(inputBuffer);
         device_.freeMemory(inputMemory);
         device_.destroyBuffer(outputBuffer);
@@ -251,11 +246,6 @@ class Vulkan {
 
         memory = device.allocateMemory({.allocationSize = memReqs.memoryRequirements.size, .memoryTypeIndex = memoryTypeIndex});
         device.bindBufferMemory2({{.buffer = buffer, .memory = memory}});
-    }
-
-    static void copyBuffer(vk::CommandBuffer& cmdBuf, vk::Buffer& srcBuffer, vk::Buffer& dstBuffer, vk::DeviceSize size) {
-        auto region = vk::BufferCopy2{.srcOffset = 0, .dstOffset = 0, .size = size};
-        cmdBuf.copyBuffer2({.srcBuffer = srcBuffer, .dstBuffer = dstBuffer, .regionCount = 1, .pRegions = &region});
     }
 
     vk::Instance instance_;
