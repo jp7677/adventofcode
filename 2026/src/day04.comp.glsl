@@ -10,9 +10,8 @@ layout(set = 0, binding = 1) writeonly buffer Output { uint total; };
 layout(push_constant) uniform PushConstants { uint N; };
 
 const uint barcodeSize1 = 10;
-const uint barcodeSize2 = 40000;
+const uint barcodeSize2 = 19958; // seems to be a max on actual hardware?
 const uint16_t[6] barcodeChars = { uint16_t(114),uint16_t(111),uint16_t(121),uint16_t(103),uint16_t(98),uint16_t(118) };
-
 
 uint lengthOf(uint16_t[barcodeSize1] barcode) {
     for (uint i = barcodeSize1 - 1; i > 0; i--) {
@@ -33,9 +32,7 @@ void part01() {
         return;
     }
 
-    // loop each instruction
     for (uint instructionSize = 1; instructionSize <= lineLength; instructionSize++) {
-        // build instruction
         uint16_t[barcodeSize1] instruction;
         for (uint i = 0; i < instructionSize; i++)
             instruction[i] = line[i];
@@ -61,30 +58,32 @@ void part01() {
 
 void part02() {
     uint idx = gl_GlobalInvocationID.x;
-    if (idx != 0) return;
+    if (idx == 0) total = barcodeSize2;
 
-    // loop each instruction
-    for (uint instructionSize = 1; instructionSize <= N; instructionSize++) {
-        // build instruction
-        uint16_t[barcodeSize2] instruction;
-        for (uint i = 0; i < instructionSize; i++)
+    barrier();
+
+    if (idx == 0 || idx >= N) return;
+
+    uint instructionSize = idx;
+
+    uint16_t[barcodeSize2] instruction;
+    for (uint i = 0; i < instructionSize; i++)
         instruction[i] = barcode[i];
 
-        bool valid = true;
-        for (uint i = 0; i < N; i++) {
-            uint16_t a = barcode[i];
-            if (a != 0 && instruction[i % instructionSize] == 0)
+    bool valid = true;
+    for (uint i = 0; i < N; i++) {
+        uint16_t a = barcode[i];
+        if (a != 0 && instruction[i % instructionSize] == 0)
             instruction[i % instructionSize] = a;
 
-            if (a != 0 && a != instruction[i % instructionSize]) {
-                valid = false;
-                break;
-            }
+        if (a != 0 && a != instruction[i % instructionSize]) {
+            valid = false;
+            break;
         }
+    }
 
-        if (valid) {
-            atomicAdd(total, instructionSize);
-            return;
-        }
+    if (valid) {
+        atomicMin(total, instructionSize);
+        return;
     }
 }
