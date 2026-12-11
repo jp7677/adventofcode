@@ -4,43 +4,18 @@
 
 layout(local_size_x = 256) in;
 
-layout(set = 0, binding = 0) readonly buffer Input { uint16_t barcodes[][10]; };
+layout(set = 0, binding = 0) readonly buffer Input1 { uint16_t barcodes[][10]; };
+layout(set = 0, binding = 0) readonly buffer Input2 { uint16_t barcode[]; };
 layout(set = 0, binding = 1) writeonly buffer Output { uint total; };
 layout(push_constant) uniform PushConstants { uint N; };
 
-const uint barcodeSize = 10;
+const uint barcodeSize1 = 10;
+const uint barcodeSize2 = 40000;
 const uint16_t[6] barcodeChars = { uint16_t(114),uint16_t(111),uint16_t(121),uint16_t(103),uint16_t(98),uint16_t(118) };
 
-bool findMatch(uint16_t[barcodeSize] line, uint lineLength, uint16_t[barcodeSize] instruction, uint instructionSize, uint16_t[barcodeSize] variation) {
-    // replace placeholders
-    uint pos = 0;
-    for (uint i = 0; i < instructionSize; i++) {
-        if (instruction[i] == 0) {
-            instruction[i] = variation[pos];
-            pos++;
-        }
-    }
 
-    // detect match
-    bool match = true;
-    for (uint i = 0; i < lineLength; i++) {
-        uint a = line[i];
-        uint b = instruction[i % instructionSize];
-        if (a != 0 && a != b) {
-            match = false;
-            break;
-        }
-    }
-
-    if (match) {
-        atomicAdd(total, instructionSize);
-        return true;
-    }
-    return false;
-}
-
-uint lengthOf(uint16_t[barcodeSize] barcode) {
-    for (uint i = barcodeSize - 1; i > 0; i--) {
+uint lengthOf(uint16_t[barcodeSize1] barcode) {
+    for (uint i = barcodeSize1 - 1; i > 0; i--) {
         if (barcode[i] != 0)
             return i + 1;
     }
@@ -61,55 +36,55 @@ void part01() {
     // loop each instruction
     for (uint instructionSize = 1; instructionSize <= lineLength; instructionSize++) {
         // build instruction
-        uint16_t[barcodeSize] instruction = { uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0) };
+        uint16_t[barcodeSize1] instruction;
         for (uint i = 0; i < instructionSize; i++)
             instruction[i] = line[i];
 
-        // count placeholders
-        uint placeHolderCount = 0;
-        for (uint i = 0; i < instructionSize; i++)
-            if (instruction[i] == 0) placeHolderCount++;
+        bool valid = true;
+        for (uint i = 0; i < lineLength; i++) {
+            uint16_t a = line[i];
+            if (a != 0 && instruction[i % instructionSize] == 0)
+                instruction[i % instructionSize] = a;
 
-        uint16_t[barcodeSize] variations = { uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0),uint16_t(0) };
-
-        if (placeHolderCount > 0) {
-            for (uint i0 = 0; i0 < barcodeChars.length(); i0++) {
-                variations[0] = barcodeChars[i0];
-
-                if (placeHolderCount > 1) {
-                    for (uint i1 = 0; i1 < barcodeChars.length(); i1++) {
-                        variations[1] = barcodeChars[i1];
-
-                        if (placeHolderCount > 2) {
-                            for (uint i2 = 0; i2 < barcodeChars.length(); i2++) {
-                                variations[2] = barcodeChars[i2];
-
-                                if (placeHolderCount > 3) {
-                                    for (uint i3 = 0; i3 < barcodeChars.length(); i3++) {
-                                        variations[3] = barcodeChars[i3];
-                                        if (findMatch(line , lineLength, instruction, instructionSize, variations))
-                                            return;
-                                    }
-                                } else {
-                                    if (findMatch(line , lineLength, instruction, instructionSize, variations))
-                                        return;
-                                }
-                            }
-                        } else {
-                            if (findMatch(line , lineLength, instruction, instructionSize, variations))
-                                return;
-                        }
-                    }
-                } else {
-                    if (findMatch(line , lineLength, instruction, instructionSize, variations))
-                        return;
-                }
+            if (a != 0 && a != instruction[i % instructionSize]) {
+                valid = false;
+                break;
             }
-        } else {
-            if (findMatch(line , lineLength, instruction, instructionSize, instruction))
-                return;
+        }
+
+        if (valid) {
+            atomicAdd(total, instructionSize);
+            return;
         }
     }
 }
 
-void part02() {}
+void part02() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx != 0) return;
+
+    // loop each instruction
+    for (uint instructionSize = 1; instructionSize <= N; instructionSize++) {
+        // build instruction
+        uint16_t[barcodeSize2] instruction;
+        for (uint i = 0; i < instructionSize; i++)
+        instruction[i] = barcode[i];
+
+        bool valid = true;
+        for (uint i = 0; i < N; i++) {
+            uint16_t a = barcode[i];
+            if (a != 0 && instruction[i % instructionSize] == 0)
+            instruction[i % instructionSize] = a;
+
+            if (a != 0 && a != instruction[i % instructionSize]) {
+                valid = false;
+                break;
+            }
+        }
+
+        if (valid) {
+            atomicAdd(total, instructionSize);
+            return;
+        }
+    }
+}
