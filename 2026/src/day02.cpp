@@ -5,7 +5,7 @@
 constexpr std::string_view day = "day02";
 
 TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
-    auto input = aoc::util::readInput(day)[0];
+    auto input = aoc::util::readInput(day).front();
     auto program = std::vector(input.begin(), input.end()) //
         | std::views::transform([](const auto c) { return static_cast<glm::uint32>(c); })
         | std::ranges::to<std::vector<glm::uint32>>();

@@ -57,10 +57,12 @@ class Vulkan {
         auto queuePriority = 1.0f;
         auto deviceQueueCreateInfo = std::array<vk::DeviceQueueCreateInfo, 1>{{{.queueFamilyIndex = computeFamily_, .queueCount = 1, .pQueuePriorities = &queuePriority}}};
         auto physicalDeviceFeatures = vk::PhysicalDeviceFeatures{.shaderInt64 = vk::True, .shaderInt16 = vk::True};
-        auto deviceCreateInfo = vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceSynchronization2Features>{
-            {.queueCreateInfoCount = deviceQueueCreateInfo.size(), .pQueueCreateInfos = deviceQueueCreateInfo.data(), .pEnabledFeatures = &physicalDeviceFeatures},
-            {.storageBuffer16BitAccess = vk::True},
-            {.synchronization2 = vk::True},
+        auto deviceCreateInfo =
+            vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceSynchronization2Features>{
+                {.queueCreateInfoCount = deviceQueueCreateInfo.size(), .pQueueCreateInfos = deviceQueueCreateInfo.data(), .pEnabledFeatures = &physicalDeviceFeatures},
+                {.storageBuffer16BitAccess = vk::True},
+                {.storageBuffer8BitAccess = vk::True, .shaderBufferInt64Atomics = vk::True, .shaderSharedInt64Atomics = vk::True, .shaderInt8 = vk::True},
+                {.synchronization2 = vk::True},
         };
         device_ = physicalDevice_.createDevice(deviceCreateInfo.get<>());
         computeQueue_ = device_.getQueue2({.queueFamilyIndex = computeFamily_});
