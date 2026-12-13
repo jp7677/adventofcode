@@ -18,10 +18,9 @@ struct Button {
 
 layout(local_size_x = 256) in;
 
-layout(set = 0, binding = 0) buffer Input1 { Button buttons[]; };
+layout(set = 0, binding = 0) buffer Input { Button buttons[]; };
 layout(set = 0, binding = 1) buffer Output { uint64_t result; };
-
-layout(push_constant) uniform PushConstants { uint N; }; // number of elements
+layout(push_constant) uniform PushConstants { uint N; };
 
 uint numbersCount = 0;
 uint16_t[1000] numbers;
