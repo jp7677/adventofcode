@@ -16,12 +16,12 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
 
     // TODO: Use more than one group like (N + 255) / 256 (but also mind memory synchronisation i.c.w. workgroups)
 
-    SECTION("part 1") {
+    SECTION("part01") {
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(1, 1, 1));
         REQUIRE(output == 289762200u);
     }
 
-    SECTION("part 2") {
+    SECTION("part02") {
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(1, 1, 1));
         REQUIRE(output == 67156852u);
     }

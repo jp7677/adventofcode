@@ -7,7 +7,7 @@ constexpr std::string_view day = "day04";
 TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     auto input = aoc::util::readInput(day);
 
-    SECTION("part 1") {
+    SECTION("part01") {
         constexpr auto barcodeSize = 10u;
         auto barcodes = std::vector<glm::uint16>(input.size() * barcodeSize, 0);
         for (const auto& [i, line] : std::ranges::enumerate_view(input)) {
@@ -26,7 +26,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
         REQUIRE(output == 7754u);
     }
 
-    SECTION("part 2") {
+    SECTION("part02") {
         auto barcodes = std::vector<glm::uint16>();
         for (const auto& [i, line] : std::ranges::enumerate_view(input)) {
             for (const auto& [j, c] : std::ranges::enumerate_view(line))

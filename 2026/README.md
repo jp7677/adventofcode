@@ -22,7 +22,7 @@ DATA_PATH=./data SHADER_PATH=./buildDir/src/shaders ./buildDir/src/aoc2026
 
 Use `DEVICE_INDEX` to select a different GPU than the first enumerated, e.g. `DEVICE_INDEX=1`.
 
-The command line arguments from <https://github.com/catchorg/Catch2/blob/devel/docs/command-line.md> apply to the executable, e.g. use `./buildDir/src/aoc2026 --success -c "Day 01" -c "Part 1"` to run a single test only including showing verbose test results.
+The command line arguments from <https://github.com/catchorg/Catch2/blob/devel/docs/command-line.md> apply to the executable, e.g. use `./buildDir/src/aoc2026 --success --section part01 day01 ` to run a single test only including showing verbose test results.
 
 ## Recompile (Debug)
 

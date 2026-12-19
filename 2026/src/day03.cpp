@@ -18,12 +18,12 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     glm::uint32 output;
     constexpr auto outputSize = sizeof(glm::uint32);
 
-    SECTION("part 1") {
+    SECTION("part01") {
         vulkan.launchShader(coords.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(256, 256, 1));
         REQUIRE(output == 329u);
     }
 
-    SECTION("part 2") {
+    SECTION("part02") {
         vulkan.launchShader(coords.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(256, 256, 1));
         REQUIRE(output == 1622u);
     }
