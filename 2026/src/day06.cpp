@@ -23,7 +23,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
                   | std::views::transform([](auto& n) { return std::stoul(n); })
                   | std::ranges::to<std::vector<glm::uint16>>();
               auto connected = glm::u16vec4(c.size() > 0 ? c[0] : 0, c.size() > 1 ? c[1] : 0, c.size() > 2 ? c[2] : 0, c.size() > 3 ? c[3] : 0);
-              return Description{.id = id, .connected = connected};
+              return Description{.id = id, ._pad = 0, .connected = connected};
           })
         | std::ranges::to<std::vector<Description>>();
 
