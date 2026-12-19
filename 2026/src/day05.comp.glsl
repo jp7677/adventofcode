@@ -16,7 +16,7 @@ struct Button {
     uint16_t value2;
 };
 
-layout(local_size_x = 256) in;
+layout(local_size_x = 1) in;
 
 layout(set = 0, binding = 0) buffer Input { Button buttons[]; };
 layout(set = 0, binding = 1) buffer Output { uint64_t result; };
