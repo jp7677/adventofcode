@@ -11,8 +11,8 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
 
     struct Button {
         Operation operation;
-        glm::uint16 value1;
-        glm::uint16 value2;
+        glm::uint32 value1;
+        glm::uint32 value2;
     };
 
     auto input = aoc::util::readInput(day).front() //
@@ -20,15 +20,15 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
         | std::ranges::to<std::vector<std::string>>()
         | std::views::transform([](const auto& pattern) {
               if (pattern.size() == 3)
-                  return Button{.operation = APPEND, .value1 = static_cast<glm::uint16>(static_cast<uint16_t>(pattern[1]) - 48), .value2 = 0};
+                  return Button{.operation = APPEND, .value1 = static_cast<uint32_t>(pattern[1]) - 48, .value2 = 0};
               if (pattern[1] == '*')
-                  return Button{.operation = MULTIPLY, .value1 = static_cast<glm::uint16>(static_cast<uint16_t>(pattern[2]) - 48), .value2 = 0};
+                  return Button{.operation = MULTIPLY, .value1 = static_cast<uint32_t>(pattern[2]) - 48, .value2 = 0};
               if (pattern[1] == '/')
-                  return Button{.operation = DIVIDE, .value1 = static_cast<glm::uint16>(static_cast<uint16_t>(pattern[2]) - 48), .value2 = 0};
+                  return Button{.operation = DIVIDE, .value1 = static_cast<uint32_t>(pattern[2]) - 48, .value2 = 0};
               if (pattern[2] == '-')
                   return Button{.operation = REPLACE,
-                      .value1 = static_cast<glm::uint16>(static_cast<uint16_t>(pattern[1]) - 48),
-                      .value2 = static_cast<glm::uint16>(static_cast<uint16_t>(pattern[4]) - 48)};
+                      .value1 = static_cast<uint32_t>(pattern[1]) - 48,
+                      .value2 = static_cast<uint32_t>(pattern[4]) - 48};
               if (pattern[1] == 'o')
                   return Button{.operation = TO_OCTAL, .value1 = 0, .value2 = 0};
               if (pattern[1] == 'b')
@@ -46,5 +46,10 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     SECTION("part01") {
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(1, 1, 1));
         REQUIRE(output == 26904u);
+    }
+
+    SECTION("part02") {
+        vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(1, 1, 1));
+        REQUIRE(output == 43594368u);
     }
 }

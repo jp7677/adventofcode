@@ -12,8 +12,8 @@ const uint8_t op_remove = uint8_t(5);
 
 struct Button {
     uint8_t operation;
-    uint16_t value1;
-    uint16_t value2;
+    uint value1;
+    uint value2;
 };
 
 layout(local_size_x = 1) in;
@@ -22,62 +22,58 @@ layout(set = 0, binding = 0) buffer Input { Button buttons[]; };
 layout(set = 0, binding = 1) buffer Output { uint64_t result; };
 layout(push_constant) uniform PushConstants { uint N; };
 
-uint numbersCount = 0;
-uint16_t[1000] numbers;
+const uint maxDisplayNumber = 9999;
+bool[maxDisplayNumber + 1] numbers;
+uint[16000] path;
+uint[16000] stack;
 
-uint16_t press(uint16_t number, Button button) {
+uint press(uint number, Button button) {
     if (button.operation == op_append)
-        return (number * uint16_t(10)) + button.value1;
+        return (number * 10) + button.value1;
     if (button.operation == op_multiply)
-        return (number) * button.value1;
+        return number * button.value1;
     if (button.operation == op_devide)
-        return (number) / button.value1;
+        return number / button.value1;
     if (button.operation == op_replace) {
         if (number == 0 && button.value1 == 0)
             return button.value2;
 
-        uint16_t rpl = uint16_t(0);
-        uint16_t pow10 = uint16_t(1);
-        uint16_t div = number;
-        uint16_t mod;
+        uint rpl = 0;
+        uint pow10 = 1;
+        uint div = number;
+        uint mod;
         while (div != 0) {
-            mod = div % uint16_t(10);
-            div = div / uint16_t(10);
+            mod = div % 10;
+            div = div / 10;
             if (mod == button.value1) mod = button.value2;
             rpl += pow10 * mod;
-            pow10 = pow10 * uint16_t(10);
+            pow10 = pow10 * 10;
         }
         return rpl;
     }
     if (button.operation == op_to_octal) {
-        uint16_t oct = uint16_t(0);
-        uint16_t pow10 = uint16_t(1);
-        uint16_t div = number;
-        uint16_t mod;
+        uint oct = 0;
+        uint pow10 = 1;
+        uint div = number;
+        uint mod;
         while (div != 0) {
-            mod = div % uint16_t(8);
-            div = div / uint16_t(8);
+            mod = div % 8;
+            div = div / 8;
             oct += pow10 * mod;
-            pow10 = pow10 * uint16_t(10);
+            pow10 = pow10 * 10;
         }
         return oct;
     }
     if (button.operation == op_remove)
-        return (number) / uint16_t(10);
+        return number / 10;
 
-    debugPrintfEXT("day01.comp[%i]: Not implemented button %i %i %i", gl_GlobalInvocationID.x, button.operation, button.value1, button.value2);
-    return uint16_t(0);
+    debugPrintfEXT("day05.comp[%i]: Not implemented button %i %i %i", gl_GlobalInvocationID.x, button.operation, button.value1, button.value2);
+    return 0;
 }
 
-void evaluateNumberAfter3(uint16_t number) {
-    bool found = false;
-    for (int z = 0; z < numbersCount; z++)
-        if (numbers[z] == number)
-            found = true;
-
-    if (!found) {
-        numbers[numbersCount] = number;
-        numbersCount++;
+void evaluateNumberAfter3(uint number) {
+    if (!numbers[number]) {
+        numbers[number] = true;
         atomicAdd(result, number);
     }
 }
@@ -86,9 +82,8 @@ void part01() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx != 0) return;
 
-    numbersCount = 0;
     for (uint i = 0; i < numbers.length(); i++)
-        numbers[i] = uint16_t(0);
+        numbers[i] = false;
 
     for (uint i = 0; i < N; i++) {
         Button b1 = buttons[i];
@@ -101,7 +96,7 @@ void part01() {
             for (uint k = 0; k < N; k++) {
                 Button b3 = buttons[k];
 
-                uint16_t number = press(uint16_t(0), b1);
+                uint number = press(0, b1);
                 number = press(number, b2);
                 number = press(number, b3);
 
@@ -111,4 +106,53 @@ void part01() {
     }
 }
 
-void part02() {}
+bool hasNumber(uint number) {
+    return numbers[number];
+}
+
+void addNumber(uint number) {
+    if (numbers[number]) return;
+    numbers[number] = true;
+    atomicAdd(result, number);
+}
+
+bool repeats(uint number, uint depth) {
+    for (uint z = 0; z <= depth; z++)
+        if (path[z] == number)
+            return true;
+
+    return false;
+}
+
+void part02() {
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx != 0) return;
+
+    for (uint i = 0; i < numbers.length(); i++)
+        numbers[i] = false;
+
+    uint d = 0;
+    for (uint i = 0; i < N; i++) {
+        path[0] = press(0, buttons[i]);
+
+        d = 1;
+        stack[d] = 0;
+        while (d > 0) {
+            uint number = press(path[d - 1], buttons[stack[d]]);
+            bool valid = number <= maxDisplayNumber;
+            bool repeats = repeats(number, d);
+            bool seen = hasNumber(number);
+
+            if (stack[d] < N && valid && !repeats && !seen) {
+                path[d] = number;
+                stack[++d] = 0;
+            } else
+                stack[d]++;
+
+            if (stack[d] == N)
+                addNumber(path[--d]);
+        }
+
+       addNumber(path[0]);
+    }
+}
