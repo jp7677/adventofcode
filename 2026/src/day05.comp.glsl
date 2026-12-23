@@ -22,8 +22,8 @@ layout(set = 0, binding = 0) buffer Input { Button buttons[]; };
 layout(set = 0, binding = 1) buffer Output { uint64_t result; };
 layout(push_constant) uniform PushConstants { uint N; };
 
-const uint maxDisplayNumber = 9999;
-bool[maxDisplayNumber + 1] numbers;
+const uint max = 9999;
+bool[max + 1] numbers;
 uint[16000] path;
 uint[16000] stack;
 
@@ -106,16 +106,16 @@ void part01() {
     }
 }
 
-bool hasNumber(uint number) {
+bool has(uint number) {
     return numbers[number];
 }
 
-void addNumber(uint number) {
+void add(uint number) {
     numbers[number] = true;
     atomicAdd(result, number);
 }
 
-bool repeats(uint number, uint depth) {
+bool repeat(uint number, uint depth) {
     for (uint z = 0; z < depth; z++)
         if (path[z] == number)
             return true;
@@ -131,30 +131,19 @@ void part02() {
         numbers[i] = false;
 
     uint d = 0;
-    for (uint i = 0; i < N; i++) {
-        path[0] = press(0, buttons[i]);
-        if (hasNumber(path[0]))
-            continue;
+    stack[d] = 0;
+    while (true) {
+        uint number = press(path[d - 1], buttons[stack[d]]);
 
-        d = 1;
-        stack[d] = 0;
-        while (d > 0) {
-            uint number = press(path[d - 1], buttons[stack[d]]);
-            bool valid = number <= maxDisplayNumber;
-            bool repeats = repeats(number, d);
-            bool seen = hasNumber(number);
+        if (stack[d] < N && number <= max && !has(number) && !repeat(number, d)) {
+            path[d] = number;
+            stack[++d] = 0;
+        } else
+            stack[d]++;
 
-            if (stack[d] < N && valid && !repeats && !seen) {
-                path[d] = number;
-                stack[++d] = 0;
-            } else
-                stack[d]++;
-
-            if (stack[d] == N)
-                addNumber(path[--d]);
+        if (stack[d] == N) {
+            if (d == 0) break;
+            add(path[--d]);
         }
-
-        if (!hasNumber(path[0]))
-            addNumber(path[0]);
     }
 }
