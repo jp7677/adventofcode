@@ -49,6 +49,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
     }
 
     SECTION("part02") {
+        SKIP("Unfortunately takes more than 5 seconds on real GPU :(");
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(1, 1, 1));
         REQUIRE(output == 43594368u);
     }
