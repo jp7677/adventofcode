@@ -111,13 +111,12 @@ bool hasNumber(uint number) {
 }
 
 void addNumber(uint number) {
-    if (numbers[number]) return;
     numbers[number] = true;
     atomicAdd(result, number);
 }
 
 bool repeats(uint number, uint depth) {
-    for (uint z = 0; z <= depth; z++)
+    for (uint z = 0; z < depth; z++)
         if (path[z] == number)
             return true;
 
@@ -134,6 +133,8 @@ void part02() {
     uint d = 0;
     for (uint i = 0; i < N; i++) {
         path[0] = press(0, buttons[i]);
+        if (hasNumber(path[0]))
+            continue;
 
         d = 1;
         stack[d] = 0;
@@ -153,6 +154,7 @@ void part02() {
                 addNumber(path[--d]);
         }
 
-       addNumber(path[0]);
+        if (!hasNumber(path[0]))
+            addNumber(path[0]);
     }
 }
