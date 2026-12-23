@@ -30,11 +30,11 @@ uint[16000] stack;
 uint press(uint number, Button button) {
     if (button.operation == op_append)
         return (number * 10) + button.value1;
-    if (button.operation == op_multiply)
+    else if (button.operation == op_multiply)
         return number * button.value1;
-    if (button.operation == op_devide)
+    else if (button.operation == op_devide)
         return number / button.value1;
-    if (button.operation == op_replace) {
+    else if (button.operation == op_replace) {
         if (number == 0 && button.value1 == 0)
             return button.value2;
 
@@ -50,8 +50,7 @@ uint press(uint number, Button button) {
             pow10 = pow10 * 10;
         }
         return rpl;
-    }
-    if (button.operation == op_to_octal) {
+    } else if (button.operation == op_to_octal) {
         uint oct = 0;
         uint pow10 = 1;
         uint div = number;
@@ -63,8 +62,7 @@ uint press(uint number, Button button) {
             pow10 = pow10 * 10;
         }
         return oct;
-    }
-    if (button.operation == op_remove)
+    } else if (button.operation == op_remove)
         return number / 10;
 
     debugPrintfEXT("day05.comp[%i]: Not implemented button %i %i %i", gl_GlobalInvocationID.x, button.operation, button.value1, button.value2);
@@ -112,12 +110,13 @@ bool has(uint number) {
 
 void add(uint number) {
     numbers[number] = true;
-    atomicAdd(result, number);
+    result += number;
 }
 
 bool repeat(uint number, uint depth) {
-    for (uint z = 0; z < depth; z++)
-        if (path[z] == number)
+    if (path[0] == number) return true;
+    for (uint i = depth; i > 0; i--)
+        if (path[i] == number)
             return true;
 
     return false;
