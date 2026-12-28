@@ -51,9 +51,6 @@ void part01() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx != 0) return;
 
-    // initialize
-    for (uint i = 0; i < all.length(); i++) all[i] = empty();
-
     // complete connections
     for (uint i = 0; i < N; i++) {
         Description d = manual[i];

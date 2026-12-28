@@ -10,14 +10,6 @@ layout(push_constant) uniform PushConstants { uint N; };
 const int groupedSize = 3000;
 shared uvec2 grouped[groupedSize];
 
-void initialize() {
-    if (gl_GlobalInvocationID.x != 0)
-        return;
-
-    for (int i = 0; i < groupedSize; i++)
-        grouped[i] = uvec2(0, 0);
-}
-
 void group() {
     uint batchSize = (N / gl_WorkGroupSize.x) + 1;
     uint idxStart = gl_LocalInvocationID.x * batchSize;
@@ -46,7 +38,6 @@ void group() {
 }
 
 void part01() {
-    initialize();
     group();
     barrier();
 
@@ -63,7 +54,6 @@ void part01() {
 }
 
 void part02() {
-    initialize();
     group();
     barrier();
 
