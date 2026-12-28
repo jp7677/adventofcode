@@ -80,9 +80,6 @@ void part01() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx != 0) return;
 
-    for (uint i = 0; i < numbers.length(); i++)
-        numbers[i] = false;
-
     for (uint i = 0; i < N; i++) {
         Button b1 = buttons[i];
         if (b1.operation != op_append && b1.operation != op_replace)
@@ -104,17 +101,15 @@ void part01() {
     }
 }
 
-bool has(uint number) {
+bool valid(uint number) {
+    return number <= max;
+}
+
+bool seen(uint number) {
     return numbers[number];
 }
 
-void add(uint number) {
-    numbers[number] = true;
-    result += number;
-}
-
 bool repeat(uint number, uint depth) {
-    if (path[0] == number) return true;
     for (uint i = depth; i > 0; i--)
         if (path[i] == number)
             return true;
@@ -122,27 +117,25 @@ bool repeat(uint number, uint depth) {
     return false;
 }
 
+void add(uint number) {
+    numbers[number] = true;
+    result += number;
+}
+
 void part02() {
     uint idx = gl_GlobalInvocationID.x;
     if (idx != 0) return;
 
-    for (uint i = 0; i < numbers.length(); i++)
-        numbers[i] = false;
+    uint d = 1;
+    while (d > 0) {
+        path[d] = press(path[d - 1], buttons[stack[d]]);
 
-    uint d = 0;
-    stack[d] = 0;
-    while (true) {
-        uint number = press(path[d - 1], buttons[stack[d]]);
-
-        if (stack[d] < N && number <= max && !has(number) && !repeat(number, d)) {
-            path[d] = number;
+        if (stack[d] < N && valid(path[d]) && !seen(path[d]) && !repeat(path[d], d - 1))
             stack[++d] = 0;
-        } else
+        else
             stack[d]++;
 
-        if (stack[d] == N) {
-            if (d == 0) break;
+        if (stack[d] == N)
             add(path[--d]);
-        }
     }
 }
