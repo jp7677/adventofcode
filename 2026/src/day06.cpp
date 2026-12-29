@@ -29,11 +29,21 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
 
     const glm::uint32 N = input.size(); // number of input elements
     const auto inputSize = N * sizeof(Description);
-    constexpr auto outputSize = sizeof(glm::uint16);
-    glm::uint16 output;
+
 
     SECTION("part01") {
+        constexpr auto outputSize = sizeof(glm::uint16);
+        glm::uint16 output;
         vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part01", glm::uvec3(1, 1, 1));
         REQUIRE(output == 987u);
+    }
+
+    SECTION("part02") {
+        constexpr auto outputSize = sizeof(glm::ivec2);
+        glm::ivec2 output;
+        vulkan.launchShader(input.data(), inputSize, N, &output, outputSize, day, "part02", glm::uvec3(1, 1, 1));
+        std::stringstream ss;
+        ss << std::to_string(output.x) << "," << std::to_string(output.y);
+        REQUIRE(ss.str() == "31,53");
     }
 }
