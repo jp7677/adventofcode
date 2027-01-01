@@ -38,7 +38,7 @@ Instruction getInstruction(uint id) {
             return instructions[i];
     }
 
-    debugPrintfEXT("day07.comp[%i]: invalid id", id);
+    debugPrintfEXT("day07.comp[%i]: invalid id %i", gl_GlobalInvocationID.x, id);
     return Instruction(uint8_t(0),0,unknown,0,0);
 }
 
