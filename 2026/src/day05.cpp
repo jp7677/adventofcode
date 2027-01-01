@@ -26,9 +26,7 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
               if (pattern[1] == '/')
                   return Button{.operation = DIVIDE, .value1 = static_cast<uint32_t>(pattern[2]) - 48, .value2 = 0};
               if (pattern[2] == '-')
-                  return Button{.operation = REPLACE,
-                      .value1 = static_cast<uint32_t>(pattern[1]) - 48,
-                      .value2 = static_cast<uint32_t>(pattern[4]) - 48};
+                  return Button{.operation = REPLACE, .value1 = static_cast<uint32_t>(pattern[1]) - 48, .value2 = static_cast<uint32_t>(pattern[4]) - 48};
               if (pattern[1] == 'o')
                   return Button{.operation = TO_OCTAL, .value1 = 0, .value2 = 0};
               if (pattern[1] == 'b')

@@ -15,8 +15,10 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
 
     auto input = aoc::util::readInput(day) //
         | std::views::transform([](const auto& pattern) {
-              auto p = pattern | std::views::split('-') | std::ranges::to<std::vector<std::string>>();
-              const glm::uint16 id = std::stoul(p[0].c_str());
+              auto p = pattern //
+                  | std::views::split('-')
+                  | std::ranges::to<std::vector<std::string>>();
+              const glm::uint16 id = std::stoul(p[0]);
               auto c = p[1] //
                   | std::views::split(',')
                   | std::ranges::to<std::vector<std::string>>()
@@ -29,7 +31,6 @@ TEST_CASE_PERSISTENT_FIXTURE(aoc::Fixture, day.data()) {
 
     const glm::uint32 N = input.size(); // number of input elements
     const auto inputSize = N * sizeof(Description);
-
 
     SECTION("part01") {
         constexpr auto outputSize = sizeof(glm::uint16);
