@@ -14,7 +14,7 @@ struct Instruction {
     uint between2;
 };
 
-layout(local_size_x = 256) in;
+layout(local_size_x = 1) in;
 
 layout(set = 0, binding = 0) buffer Input { Instruction instructions[]; };
 layout(set = 0, binding = 1) buffer Output { ivec2 result; };
