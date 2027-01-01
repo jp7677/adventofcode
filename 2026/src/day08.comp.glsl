@@ -2,7 +2,6 @@
 #extension GL_EXT_debug_printf : enable
 #extension GL_EXT_shader_explicit_arithmetic_types : enable
 
-
 layout(local_size_x = 1) in;
 
 layout(set = 0, binding = 0) buffer Input { uint situation[]; };
@@ -30,9 +29,8 @@ void part01() {
         step++;
     }
 
-    uint p = 0;
     for (uint i = start - 1; i < start + length - 1; i++)
-        password[p++] = str[i];
+        password[i - (start - 1)] = str[i];
     for (uint i = start + length; i < passwordLength - 1; i++)
         password[i] = 0;
 }
